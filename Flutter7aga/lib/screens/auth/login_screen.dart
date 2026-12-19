@@ -105,20 +105,23 @@ class _LoginScreenState extends State<LoginScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            gradient: AppColors.primaryGradient,
+                            gradient: AppColors.softBannerGradient,
                             borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: AppColors.border),
+                            boxShadow: AppColors.subtleShadow,
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.event_available_rounded,
-                                  color: Colors.white, size: 17),
-                              SizedBox(width: 7),
+                                  color: AppColors.primaryBlue, size: 18),
+                              SizedBox(width: 8),
                               Text(
-                                'EventPulse',
+                                'Event Hub',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: AppColors.textPrimary,
                                   fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
                                 ),
                               ),
                             ],
@@ -136,32 +139,56 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 30),
-                    const Text(
-                      'Welcome Back',
-                      style: TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Sign in to discover free community events, save your favorites, and manage reservations.',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14.5,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.softBannerGradient,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppColors.cardShadow,
+                      ),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Event Hub',
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.deepBlue,
+                              letterSpacing: -0.8,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Welcome back',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: 6),
+                          Text(
+                            'Discover upcoming events, save your favorites, and manage registrations in one place.',
+                            style: TextStyle(
+                              color: AppColors.textSecondary,
+                              fontSize: 14,
+                              height: 1.45,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Container(
+                      padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
                         color: AppColors.card,
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: AppColors.border),
+                        boxShadow: AppColors.cardShadow,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -269,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text(
-                          'New to EventPulse? ',
+                          'New to Event Hub? ',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                         TextButton(

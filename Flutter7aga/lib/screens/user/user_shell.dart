@@ -19,7 +19,7 @@ class _UserShellState extends State<UserShell> {
   static const List<Widget> _pages = [
     UserHomeScreen(),
     UserUpcomingScreen(),
-    UserFavoritesScreen(),
+    UserFavoritesScreen(initialShowBookings: true),
     ProfileScreen(),
   ];
 
@@ -51,10 +51,9 @@ class _UserShellState extends State<UserShell> {
               label: 'Upcoming',
             ),
             NavigationDestination(
-              icon: Icon(Icons.favorite_border_rounded),
-              selectedIcon:
-                  Icon(Icons.favorite_rounded, color: AppColors.primaryPink),
-              label: 'Favorites',
+              icon: Icon(Icons.confirmation_number_outlined),
+              selectedIcon: Icon(Icons.confirmation_number_rounded),
+              label: 'Registered',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),

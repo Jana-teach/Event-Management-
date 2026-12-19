@@ -52,7 +52,7 @@ class _EventPulseAppState extends State<EventPulseApp> {
     return ControllerScope(
       controller: _controller,
       child: MaterialApp(
-        title: 'EventPulse',
+        title: 'Event Hub',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: const _RootRouter(),

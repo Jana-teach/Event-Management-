@@ -68,21 +68,24 @@ class _FakeBackendState {
       if (path == '/api/login/' && request.method == 'POST') {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         final email = body['email']?.toString() ?? '';
-        final role = email.startsWith('boss')
-            ? 'manager'
-            : (email.startsWith('org') ? 'organizer' : 'user');
+        final matched = users.firstWhere(
+          (u) => u['email'].toString().toLowerCase() == email.toLowerCase(),
+          orElse: () => {'id': 3, 'role': 'user', 'name': 'PARTICIPANT'},
+        );
+        final role = matched['role'].toString();
         return http.Response(
           jsonEncode({
-            'token': 'tok_$role',
+            'id': matched['id'],
+            'token': 'tok_$email',
             'role': role,
-            'name': role.toUpperCase(),
+            'name': matched['name'],
           }),
           200,
         );
       }
 
       if (path == '/api/users/' && request.method == 'GET') {
-        if (auth != 'Token tok_manager') {
+        if (auth != 'Token tok_boss@x.com') {
           return http.Response(jsonEncode({'error': 'Not allowed'}), 403);
         }
         final q = (request.url.queryParameters['q'] ?? '').toLowerCase();
@@ -103,7 +106,7 @@ class _FakeBackendState {
 
       final matchUserRole = RegExp(r'^/api/users/(\d+)/role/$').firstMatch(path);
       if (matchUserRole != null && request.method == 'PATCH') {
-        if (auth != 'Token tok_manager') {
+        if (auth != 'Token tok_boss@x.com') {
           return http.Response(jsonEncode({'error': 'Not allowed'}), 403);
         }
         final uid = int.parse(matchUserRole.group(1)!);
@@ -117,7 +120,14 @@ class _FakeBackendState {
       if (path == '/api/events/' && request.method == 'GET') {
         final q = (request.url.queryParameters['q'] ?? '').toLowerCase();
         final cat = (request.url.queryParameters['category'] ?? '').toLowerCase();
+        final authEmail = auth?.replaceFirst('Token tok_', '') ?? '';
+        final authUser = users.where((u) => u['email'] == authEmail).firstOrNull;
         final list = events.where((e) {
+          if (authUser != null &&
+              authUser['role'] == 'organizer' &&
+              e['created_by'] != authUser['id']) {
+            return false;
+          }
           if (q.isNotEmpty) {
             final hay =
                 '${e['title']} ${e['details']} ${e['category']} ${e['place']} ${e['address']}'
@@ -137,7 +147,9 @@ class _FakeBackendState {
       }
 
       if (path == '/api/events/' && request.method == 'POST') {
-        if (auth != 'Token tok_organizer') {
+        final authEmail = auth?.replaceFirst('Token tok_', '') ?? '';
+        final authUser = users.where((u) => u['email'] == authEmail).firstOrNull;
+        if (authUser == null || authUser['role'] != 'organizer') {
           return http.Response(jsonEncode({'error': 'Not allowed'}), 403);
         }
         final isMultipart =
@@ -166,8 +178,8 @@ class _FakeBackendState {
           'date': '2027-02-01',
           'time': '17:30',
           'capacity': 100,
-          'created_by': 2,
-          'organizer_name': 'Org Account',
+          'created_by': authUser['id'],
+          'organizer_name': authUser['name'],
           'booked_count': 0,
           'available_seats': 100,
           'booked_by_me': false,
@@ -191,7 +203,13 @@ class _FakeBackendState {
           return http.Response(jsonEncode(guests), 200);
         }
         if (request.method == 'POST') {
-          if (auth != 'Token tok_organizer') {
+          final authEmail = auth?.replaceFirst('Token tok_', '') ?? '';
+          final authUser =
+              users.where((u) => u['email'] == authEmail).firstOrNull;
+          if (authUser == null ||
+              (authUser['role'] != 'manager' &&
+                  !(authUser['role'] == 'organizer' &&
+                      events[idx]['created_by'] == authUser['id']))) {
             return http.Response(jsonEncode({'error': 'Not allowed'}), 403);
           }
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -235,7 +253,7 @@ class _FakeBackendState {
       final matchBook = RegExp(r'^/api/events/(\d+)/book/$').firstMatch(path);
       if (matchBook != null) {
         final id = int.parse(matchBook.group(1)!);
-        if (auth != 'Token tok_user') {
+        if (auth != 'Token tok_ali@x.com') {
           return http.Response(jsonEncode({'error': 'Not allowed'}), 403);
         }
         final idx = events.indexWhere((e) => e['id'] == id);
@@ -395,7 +413,7 @@ void main() {
     await tester.pumpWidget(EventPulseApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('Role & Access Management'), findsOneWidget);
+    expect(find.text('Event Hub • Role & Access'), findsOneWidget);
     await tester.drag(find.byType(ListView).first, const Offset(0, -360));
     await tester.pumpAndSettle();
     expect(find.text('Ali Attendee'), findsOneWidget);
@@ -418,5 +436,75 @@ void main() {
       backend.users.firstWhere((u) => u['email'] == 'ali@x.com')['role'],
       'organizer',
     );
+  });
+
+  testWidgets(
+      'Ownership & terminology: Organizer sees only own events, Manager sees all, Participant labels shown',
+      (tester) async {
+    final backend = _FakeBackendState();
+    backend.users.add({
+      'id': 4,
+      'name': 'Org Two',
+      'email': 'org2@x.com',
+      'role': 'organizer',
+    });
+    backend.events.add({
+      'id': 2,
+      'title': 'Org Two Exclusive Summit',
+      'details': 'Owned by Org Two',
+      'place': 'Alexandria Hall',
+      'address': 'Alexandria',
+      'latitude': null,
+      'longitude': null,
+      'category': 'Tech & Design',
+      'date': '2026-12-28',
+      'time': '14:00:00',
+      'capacity': 50,
+      'created_by': 4,
+      'organizer_name': 'Org Two',
+      'booked_count': 0,
+      'available_seats': 50,
+      'booked_by_me': false,
+      'is_favorited': false,
+      'image_url': null,
+      'is_demo': false,
+      'guests': <Map<String, dynamic>>[],
+    });
+
+    final apiClient = ApiClient(httpClient: backend.createClient());
+    final controller = AppController(apiClient: apiClient);
+    await controller.init();
+
+    // Organizer 1 logs in -> sees only Event 1, never Event 2
+    await controller.login(email: 'org@x.com', password: 'pass123');
+    await tester.pumpWidget(EventPulseApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('My Events'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('CARERHA Women Health & Wellness Summit'), findsOneWidget);
+    expect(find.text('Org Two Exclusive Summit'), findsNothing);
+    expect(find.text('Participants'), findsWidgets);
+
+    // Manager logs in -> sees Participants label and All Events from both organizers
+    await controller.login(email: 'boss@x.com', password: 'pass123');
+    await tester.pumpAndSettle();
+    expect(find.text('Participants'), findsWidgets);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('All Events'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('CARERHA Women Health & Wellness Summit'), findsOneWidget);
+    await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(find.text('Org Two Exclusive Summit'), findsOneWidget);
   });
 }

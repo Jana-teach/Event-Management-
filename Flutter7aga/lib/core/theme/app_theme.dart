@@ -5,21 +5,40 @@ class AppColors {
   static const Color deepBlue = Color(0xFF2455C3);
   static const Color lightBlue = Color(0xFFEAF2FF);
 
-  static const Color primaryPink = Color(0xFFF178B6);
-  static const Color lightPink = Color(0xFFFCE8F3);
+  // Soft, elegant accents: very light orange & very soft pink
+  static const Color accentOrange = Color(0xFFE8956A);
+  static const Color softOrange = Color(0xFFFFF3EC);
+  static const Color primaryPink = Color(0xFFE887AE);
+  static const Color lightPink = Color(0xFFFDF0F5);
 
-  static const Color background = Color(0xFFF7F8FC);
+  static const Color background = Color(0xFFF8F9FC);
   static const Color card = Color(0xFFFFFFFF);
-  static const Color surfaceSubtle = Color(0xFFF1F4FA);
+  static const Color surfaceSubtle = Color(0xFFF2F4F9);
 
   static const Color textPrimary = Color(0xFF192238);
-  static const Color textSecondary = Color(0xFF788397);
-  static const Color border = Color(0xFFE7EAF2);
+  static const Color textSecondary = Color(0xFF6E7A91);
+  static const Color border = Color(0xFFE8ECF4);
 
   static const Color success = Color(0xFF20A889);
   static const Color successLight = Color(0xFFE6F6F2);
   static const Color error = Color(0xFFE05252);
   static const Color errorLight = Color(0xFFFDECEC);
+
+  static const List<BoxShadow> cardShadow = [
+    BoxShadow(
+      color: Color(0x0A192238),
+      blurRadius: 18,
+      offset: Offset(0, 6),
+    ),
+  ];
+
+  static const List<BoxShadow> subtleShadow = [
+    BoxShadow(
+      color: Color(0x08192238),
+      blurRadius: 10,
+      offset: Offset(0, 3),
+    ),
+  ];
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -30,7 +49,13 @@ class AppColors {
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [primaryBlue, primaryPink],
+    colors: [accentOrange, primaryPink],
+  );
+
+  static const LinearGradient softBannerGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [softOrange, lightPink],
   );
 }
 
@@ -109,7 +134,8 @@ class AppTheme {
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.surfaceSubtle,
           disabledForegroundColor: AppColors.textSecondary,
-          elevation: 0,
+          elevation: 2,
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.22),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

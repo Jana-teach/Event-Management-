@@ -411,3 +411,134 @@ class FlowTest(APITestCase):
             Event.objects.filter(is_demo=True).count(), count_after_first
         )
         self.assertIn("0 created", out2.getvalue())
+
+    def test_event_ownership_visibility_and_rbac(self):
+        manager = User.objects.create_user(
+            username="mgr@x.com",
+            email="mgr@x.com",
+            password="pass123",
+            name="Mgr",
+            role="manager",
+        )
+        org_a = User.objects.create_user(
+            username="orga@x.com",
+            email="orga@x.com",
+            password="pass123",
+            name="Org A",
+            role="organizer",
+        )
+        org_b = User.objects.create_user(
+            username="orgb@x.com",
+            email="orgb@x.com",
+            password="pass123",
+            name="Org B",
+            role="organizer",
+        )
+        participant = User.objects.create_user(
+            username="p1@x.com",
+            email="p1@x.com",
+            password="pass123",
+            name="Participant One",
+            role="user",
+        )
+
+        # Organizer A creates Event A
+        self.login_as("orga@x.com")
+        me_a = self.client.get("/api/me/").data
+        self.assertEqual(me_a["id"], org_a.id)
+        res_a = self.client.post(
+            "/api/events/",
+            {
+                "title": "Event A",
+                "details": "Owned by A",
+                "place": "Hall A",
+                "date": "2027-04-01",
+                "time": "10:00",
+                "capacity": 10,
+            },
+        )
+        self.assertEqual(res_a.status_code, 201)
+        self.assertEqual(res_a.data["created_by"], org_a.id)
+        event_a_id = res_a.data["id"]
+
+        # Organizer B creates Event B (attempting to spoof created_by is ignored)
+        self.login_as("orgb@x.com")
+        res_b = self.client.post(
+            "/api/events/",
+            {
+                "title": "Event B",
+                "details": "Owned by B",
+                "place": "Hall B",
+                "date": "2027-04-02",
+                "time": "11:00",
+                "capacity": 10,
+                "created_by": org_a.id,
+            },
+        )
+        self.assertEqual(res_b.status_code, 201)
+        self.assertEqual(res_b.data["created_by"], org_b.id)
+        event_b_id = res_b.data["id"]
+
+        # Organizer A sees only Event A and cannot access or modify Event B
+        self.login_as("orga@x.com")
+        list_a = self.client.get("/api/events/").data
+        self.assertEqual([e["id"] for e in list_a], [event_a_id])
+        self.assertEqual(self.client.get(f"/api/events/{event_b_id}/").status_code, 403)
+        self.assertEqual(
+            self.client.patch(f"/api/events/{event_b_id}/", {"title": "Hijacked"}).status_code,
+            403,
+        )
+        self.assertEqual(self.client.delete(f"/api/events/{event_b_id}/").status_code, 403)
+        self.assertEqual(
+            self.client.post(
+                f"/api/events/{event_b_id}/guests/",
+                {"name": "Sneaky Guest"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.get(f"/api/events/{event_b_id}/bookings/").status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(f"/api/events/{event_b_id}/favorite/").status_code,
+            403,
+        )
+
+        # Organizer B sees only Event B and cannot access or modify Event A
+        self.login_as("orgb@x.com")
+        list_b = self.client.get("/api/events/").data
+        self.assertEqual([e["id"] for e in list_b], [event_b_id])
+        self.assertEqual(self.client.get(f"/api/events/{event_a_id}/").status_code, 403)
+        self.assertEqual(
+            self.client.patch(f"/api/events/{event_a_id}/", {"title": "Hijacked"}).status_code,
+            403,
+        )
+
+        # Participant can browse both, register for Event A, and see registered events
+        self.login_as("p1@x.com")
+        all_for_p = self.client.get("/api/events/").data
+        self.assertEqual({e["id"] for e in all_for_p}, {event_a_id, event_b_id})
+        self.assertEqual(self.client.post(f"/api/events/{event_a_id}/book/").status_code, 201)
+        booked_for_p = self.client.get("/api/events/?booked=true").data
+        self.assertEqual([e["id"] for e in booked_for_p], [event_a_id])
+        self.assertEqual(self.client.patch(f"/api/events/{event_a_id}/", {"title": "No"}).status_code, 403)
+
+        # Manager sees both events and can manage either event + participants list
+        self.login_as("mgr@x.com")
+        login_mgr = self.client.post("/api/login/", {"email": "mgr@x.com", "password": "pass123"}).data
+        self.assertEqual(login_mgr["id"], manager.id)
+        all_for_mgr = self.client.get("/api/events/").data
+        self.assertEqual({e["id"] for e in all_for_mgr}, {event_a_id, event_b_id})
+        self.assertEqual(
+            self.client.get(f"/api/events/{event_a_id}/bookings/").data[0]["id"],
+            participant.id,
+        )
+        self.assertEqual(
+            self.client.patch(f"/api/events/{event_b_id}/", {"title": "Event B Updated"}).status_code,
+            200,
+        )
+        self.assertEqual(
+            len(self.client.get("/api/users/?role=participant").data),
+            1,
+        )

@@ -33,7 +33,7 @@ enum UserRole {
   String get displayLabel {
     switch (this) {
       case UserRole.user:
-        return 'User';
+        return 'Participant';
       case UserRole.organizer:
         return 'Organizer';
       case UserRole.manager:
@@ -46,24 +46,28 @@ enum UserRole {
 
 class UserSession {
   const UserSession({
+    this.userId,
     required this.token,
     required this.role,
     required this.email,
     required this.displayName,
   });
 
+  final int? userId;
   final String token;
   final UserRole role;
   final String email;
   final String displayName;
 
   UserSession copyWith({
+    int? userId,
     String? token,
     UserRole? role,
     String? email,
     String? displayName,
   }) {
     return UserSession(
+      userId: userId ?? this.userId,
       token: token ?? this.token,
       role: role ?? this.role,
       email: email ?? this.email,

@@ -18,6 +18,22 @@ from .serializers import EventGuestSerializer, EventSerializer, UserSerializer
 from .validators import cleanup_unreferenced_event_image, cleanup_unreferenced_image
 
 
+def _can_manage_event(user, event):
+    if user.role == "manager":
+        return True
+    if user.role == "organizer" and event.created_by_id == user.id:
+        return True
+    return False
+
+
+def _can_view_event(user, event):
+    if user.role in ("manager", "user"):
+        return True
+    if user.role == "organizer" and event.created_by_id == user.id:
+        return True
+    return False
+
+
 def error(message, status=400):
     return Response({"error": message}, status=status)
 
@@ -54,7 +70,19 @@ def login(request):
     if not user or not user.check_password(str(request.data.get("password", ""))):
         return error("Wrong email or password")
     token, _ = Token.objects.get_or_create(user=user)
-    return Response({"token": token.key, "role": user.role, "name": user.name})
+    return Response(
+        {
+            "id": user.id,
+            "token": token.key,
+            "role": user.role,
+            "name": user.name,
+        }
+    )
+
+
+@api_view(["GET"])
+def me(request):
+    return Response(UserSerializer(request.user).data)
 
 
 @api_view(["GET"])
@@ -66,6 +94,8 @@ def users(request):
     role_filter = str(request.query_params.get("role", "")).strip().lower()
     if query:
         qs = qs.filter(Q(name__icontains=query) | Q(email__icontains=query))
+    if role_filter == "participant":
+        role_filter = "user"
     if role_filter in ("manager", "organizer", "user"):
         qs = qs.filter(role=role_filter)
     return Response(UserSerializer(qs, many=True).data)
@@ -96,10 +126,16 @@ def events(request):
             .all()
             .order_by("date", "time", "id")
         )
+        if request.user.role == "organizer":
+            qs = qs.filter(created_by=request.user)
         query = str(request.query_params.get("q", "")).strip()
         category = str(request.query_params.get("category", "")).strip()
         available_only = (
             str(request.query_params.get("available", "")).strip().lower()
+            == "true"
+        )
+        booked_only = (
+            str(request.query_params.get("booked", "")).strip().lower()
             == "true"
         )
 
@@ -117,6 +153,8 @@ def events(request):
             qs = qs.annotate(_booked=Count("booking")).filter(
                 _booked__lt=F("capacity")
             )
+        if booked_only:
+            qs = qs.filter(booking__user=request.user).distinct()
 
         return Response(
             EventSerializer(qs, many=True, context={"request": request}).data
@@ -138,10 +176,12 @@ def event_detail(request, event_id):
         id=event_id,
     )
     if request.method == "GET":
+        if not _can_view_event(request.user, event):
+            return error("Not allowed", 403)
         return Response(
             EventSerializer(event, context={"request": request}).data
         )
-    if request.user.role != "organizer":
+    if not _can_manage_event(request.user, event):
         return error("Not allowed", 403)
     if request.method == "DELETE":
         old_name = event.image.name if event.image else ""
@@ -183,13 +223,15 @@ def event_detail(request, event_id):
 def event_guests(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     if request.method == "GET":
+        if not _can_view_event(request.user, event):
+            return error("Not allowed", 403)
         guests = event.guests.all().order_by("id")
         return Response(
             EventGuestSerializer(
                 guests, many=True, context={"request": request}
             ).data
         )
-    if request.user.role != "organizer":
+    if not _can_manage_event(request.user, event):
         return error("Not allowed", 403)
     serializer = EventGuestSerializer(
         data=request.data, context={"request": request}
@@ -202,9 +244,13 @@ def event_guests(request, event_id):
 @api_view(["PATCH", "DELETE"])
 @parser_classes([JSONParser, MultiPartParser, FormParser])
 def event_guest_detail(request, event_id, guest_id):
-    if request.user.role != "organizer":
+    guest = get_object_or_404(
+        EventGuest.objects.select_related("event"),
+        id=guest_id,
+        event_id=event_id,
+    )
+    if not _can_manage_event(request.user, guest.event):
         return error("Not allowed", 403)
-    guest = get_object_or_404(EventGuest, id=guest_id, event_id=event_id)
     if request.method == "DELETE":
         old_name = guest.photo.name if guest.photo else ""
         old_storage = guest.photo.storage if guest.photo else None
@@ -239,6 +285,8 @@ def favorites(request):
         .prefetch_related("guests")
         .order_by("date", "time", "id")
     )
+    if request.user.role == "organizer":
+        qs = qs.filter(created_by=request.user)
     return Response(
         EventSerializer(qs, many=True, context={"request": request}).data
     )
@@ -247,6 +295,8 @@ def favorites(request):
 @api_view(["POST", "DELETE"])
 def toggle_favorite(request, event_id):
     event = get_object_or_404(Event, id=event_id)
+    if not _can_view_event(request.user, event):
+        return error("Not allowed", 403)
     if request.method == "DELETE":
         Favorite.objects.filter(user=request.user, event=event).delete()
         return Response(status=204)
@@ -259,9 +309,9 @@ def toggle_favorite(request, event_id):
 
 @api_view(["GET"])
 def event_bookings(request, event_id):
-    if request.user.role != "organizer":
-        return error("Not allowed", 403)
     event = get_object_or_404(Event, id=event_id)
+    if not _can_manage_event(request.user, event):
+        return error("Not allowed", 403)
     booked = User.objects.filter(booking__event=event).order_by("id")
     return Response(UserSerializer(booked, many=True).data)
 

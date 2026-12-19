@@ -20,6 +20,7 @@ class AppController extends ChangeNotifier {
   late final EventRepository _repository;
 
   static const String _keyBaseUrl = 'api_base_url';
+  static const String _keyUserId = 'auth_user_id';
   static const String _keyToken = 'auth_token';
   static const String _keyRole = 'auth_role';
   static const String _keyEmail = 'auth_email';
@@ -67,6 +68,34 @@ class AppController extends ChangeNotifier {
   List<AppEvent> get bookedEvents =>
       _allEvents.where((e) => e.bookedByMe).toList();
 
+  List<AppEvent> get myManagedEvents {
+    final session = _session;
+    if (session == null) return const [];
+    if (session.role == UserRole.manager) {
+      return List.unmodifiable(_allEvents);
+    }
+    if (session.role == UserRole.organizer) {
+      if (session.userId != null) {
+        return List.unmodifiable(
+          _allEvents.where((e) => e.createdBy == session.userId),
+        );
+      }
+      return List.unmodifiable(_allEvents);
+    }
+    return const [];
+  }
+
+  bool canManageEvent(AppEvent event) {
+    final session = _session;
+    if (session == null) return false;
+    if (session.role == UserRole.manager) return true;
+    if (session.role == UserRole.organizer) {
+      if (session.userId == null) return true;
+      return event.createdBy == session.userId;
+    }
+    return false;
+  }
+
   bool isFavorite(AppEvent event) {
     if (event.backendId != null) {
       if (_favoriteEvents.any((f) => f.backendId == event.backendId)) {
@@ -91,6 +120,7 @@ class AppController extends ChangeNotifier {
       _baseUrl = ApiConfig.normalizeBaseUrl(savedUrl);
     }
 
+    final userId = _prefs?.getInt(_keyUserId);
     final token = _prefs?.getString(_keyToken);
     final roleStr = _prefs?.getString(_keyRole);
     final email = _prefs?.getString(_keyEmail);
@@ -102,6 +132,7 @@ class AppController extends ChangeNotifier {
         UserRole.fromBackend(roleStr) != UserRole.unknown) {
       final role = UserRole.fromBackend(roleStr);
       _session = UserSession(
+        userId: userId,
         token: token,
         role: role,
         email: email,
@@ -109,12 +140,37 @@ class AppController extends ChangeNotifier {
       );
       _initializing = false;
       notifyListeners();
+      if (userId == null) {
+        await _syncCurrentUserId();
+      }
       await Future.wait([refreshEvents(), refreshFavorites()]);
       return;
     }
 
     _initializing = false;
     notifyListeners();
+  }
+
+  Future<void> _syncCurrentUserId() async {
+    final session = _session;
+    if (session == null || session.userId != null) return;
+    try {
+      final me = await _apiClient.fetchCurrentUser(
+        baseUrl: _baseUrl,
+        token: session.token,
+      );
+      if (_session?.token == session.token) {
+        _session = _session!.copyWith(
+          userId: me.id,
+          displayName:
+              me.name.trim().isNotEmpty ? me.name.trim() : session.displayName,
+        );
+        await _prefs?.setInt(_keyUserId, me.id);
+        notifyListeners();
+      }
+    } catch (_) {
+      // Ignore if /api/me/ is unavailable (e.g., older mocks).
+    }
   }
 
   String _namePrefKey(String email) => 'profile_name_${email.toLowerCase()}';
@@ -167,6 +223,7 @@ class AppController extends ChangeNotifier {
         );
       }
       _session = UserSession(
+        userId: result.userId,
         token: result.token,
         role: result.role,
         email: normalizedEmail,
@@ -174,6 +231,11 @@ class AppController extends ChangeNotifier {
             ? result.name.trim()
             : _loadDisplayName(normalizedEmail),
       );
+      if (result.userId != null) {
+        await _prefs?.setInt(_keyUserId, result.userId!);
+      } else {
+        await _prefs?.remove(_keyUserId);
+      }
       await _prefs?.setString(_keyToken, result.token);
       await _prefs?.setString(_keyRole, result.role.backendValue);
       await _prefs?.setString(_keyEmail, normalizedEmail);
@@ -208,7 +270,9 @@ class AppController extends ChangeNotifier {
         email: normalizedEmail,
         password: password,
       );
+      final effectiveUserId = result.userId ?? createdUser.id;
       _session = UserSession(
+        userId: effectiveUserId,
         token: result.token,
         role: result.role,
         email: normalizedEmail,
@@ -216,6 +280,7 @@ class AppController extends ChangeNotifier {
             ? createdUser.name
             : _loadDisplayName(normalizedEmail),
       );
+      await _prefs?.setInt(_keyUserId, effectiveUserId);
       await _prefs?.setString(_keyToken, result.token);
       await _prefs?.setString(_keyRole, result.role.backendValue);
       await _prefs?.setString(_keyEmail, normalizedEmail);
@@ -227,6 +292,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await _prefs?.remove(_keyUserId);
     await _prefs?.remove(_keyToken);
     await _prefs?.remove(_keyRole);
     await _prefs?.remove(_keyEmail);
@@ -376,7 +442,7 @@ class AppController extends ChangeNotifier {
     }
     if (session.role != UserRole.user) {
       throw const ApiException(
-        message: 'Only attendee accounts can reserve spots.',
+        message: 'Only participant accounts can reserve spots.',
         statusCode: 403,
       );
     }
@@ -400,7 +466,7 @@ class AppController extends ChangeNotifier {
     }
     if (session.role != UserRole.user) {
       throw const ApiException(
-        message: 'Only attendee accounts can cancel reservations.',
+        message: 'Only participant accounts can cancel reservations.',
         statusCode: 403,
       );
     }
@@ -427,6 +493,19 @@ class AppController extends ChangeNotifier {
     }
   }
 
+  void _requireEventManager() {
+    if (_session == null) {
+      throw const ApiException(message: 'Please sign in first.', statusCode: 401);
+    }
+    if (_session!.role != UserRole.organizer &&
+        _session!.role != UserRole.manager) {
+      throw const ApiException(
+        message: 'Organizer or Manager permissions required.',
+        statusCode: 403,
+      );
+    }
+  }
+
   Future<AppEvent> createEvent(EventRequestPayload payload) async {
     _requireOrganizer();
     final created = await _repository.createEvent(
@@ -442,7 +521,7 @@ class AppController extends ChangeNotifier {
     required int eventId,
     required EventRequestPayload payload,
   }) async {
-    _requireOrganizer();
+    _requireEventManager();
     final updated = await _repository.updateEvent(
       baseUrl: _baseUrl,
       token: _session!.token,
@@ -454,7 +533,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<void> deleteEvent(int eventId) async {
-    _requireOrganizer();
+    _requireEventManager();
     await _repository.deleteEvent(
       baseUrl: _baseUrl,
       token: _session!.token,
@@ -478,7 +557,7 @@ class AppController extends ChangeNotifier {
     required int eventId,
     required GuestRequestPayload payload,
   }) async {
-    _requireOrganizer();
+    _requireEventManager();
     final guest = await _repository.addEventGuest(
       baseUrl: _baseUrl,
       token: _session!.token,
@@ -494,7 +573,7 @@ class AppController extends ChangeNotifier {
     required int guestId,
     required GuestRequestPayload payload,
   }) async {
-    _requireOrganizer();
+    _requireEventManager();
     final guest = await _repository.updateEventGuest(
       baseUrl: _baseUrl,
       token: _session!.token,
@@ -510,7 +589,7 @@ class AppController extends ChangeNotifier {
     required int eventId,
     required int guestId,
   }) async {
-    _requireOrganizer();
+    _requireEventManager();
     await _repository.deleteEventGuest(
       baseUrl: _baseUrl,
       token: _session!.token,
@@ -521,7 +600,7 @@ class AppController extends ChangeNotifier {
   }
 
   Future<List<AppUser>> fetchEventAttendees(int eventId) async {
-    _requireOrganizer();
+    _requireEventManager();
     return _repository.getEventBookings(
       baseUrl: _baseUrl,
       token: _session!.token,

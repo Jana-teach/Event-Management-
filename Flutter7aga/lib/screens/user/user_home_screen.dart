@@ -172,11 +172,11 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Welcome back',
+                                'Event Hub • Welcome back',
                                 style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
@@ -193,12 +193,13 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'My Reservations',
+                          tooltip: 'Registered Events',
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute<void>(
                                 builder: (_) => const UserFavoritesScreen(
                                   initialShowBookings: true,
+                                  showAppBar: true,
                                 ),
                               ),
                             );

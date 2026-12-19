@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../models/user_session.dart';
 import '../../services/api_client.dart';
 import '../../state/controller_scope.dart';
+import '../../widgets/managed_event_card.dart';
 import '../shared/profile_screen.dart';
 
 class ManagerShell extends StatefulWidget {
@@ -25,6 +26,7 @@ class _ManagerShellState extends State<ManagerShell> {
         index: _index,
         children: const [
           _ManagerUsersScreen(),
+          _ManagerEventsScreen(),
           ProfileScreen(),
         ],
       ),
@@ -41,6 +43,11 @@ class _ManagerShellState extends State<ManagerShell> {
               icon: Icon(Icons.admin_panel_settings_outlined),
               selectedIcon: Icon(Icons.admin_panel_settings_rounded),
               label: 'Roles',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_note_outlined),
+              selectedIcon: Icon(Icons.event_note_rounded),
+              label: 'All Events',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),
@@ -195,25 +202,27 @@ class _ManagerUsersScreenState extends State<_ManagerUsersScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.softBannerGradient,
                 borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.cardShadow,
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Role & Access Management',
+                    'Event Hub • Role & Access',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textPrimary,
                       fontSize: 21,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'Search accounts and assign User or Organizer permissions. Role changes take effect immediately.',
+                    'Search accounts and assign Participant or Organizer permissions. Role changes take effect immediately.',
                     style: TextStyle(
-                      color: Color(0xFFEAF2FF),
+                      color: AppColors.textSecondary,
                       fontSize: 13,
                       height: 1.4,
                     ),
@@ -244,7 +253,7 @@ class _ManagerUsersScreenState extends State<_ManagerUsersScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _ManagerStatChip(
-                    label: 'Users',
+                    label: 'Participants',
                     count: userCount,
                     bg: AppColors.successLight,
                     fg: AppColors.success,
@@ -257,7 +266,7 @@ class _ManagerUsersScreenState extends State<_ManagerUsersScreen> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Search users by name or email...',
+                hintText: 'Search accounts by name or email...',
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -285,7 +294,7 @@ class _ManagerUsersScreenState extends State<_ManagerUsersScreen> {
                   ),
                   const SizedBox(width: 8),
                   _RoleFilterChip(
-                    label: 'User',
+                    label: 'Participant',
                     selected: _roleFilter == UserRole.user,
                     onTap: () {
                       setState(() => _roleFilter = UserRole.user);
@@ -593,7 +602,7 @@ class _UserRoleCard extends StatelessWidget {
                           items: const [
                             DropdownMenuItem<UserRole>(
                               value: UserRole.user,
-                              child: Text('User'),
+                              child: Text('Participant'),
                             ),
                             DropdownMenuItem<UserRole>(
                               value: UserRole.organizer,
@@ -607,6 +616,173 @@ class _UserRoleCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ManagerEventsScreen extends StatefulWidget {
+  const _ManagerEventsScreen();
+
+  @override
+  State<_ManagerEventsScreen> createState() => _ManagerEventsScreenState();
+}
+
+class _ManagerEventsScreenState extends State<_ManagerEventsScreen> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = ControllerScope.of(context);
+    final query = _searchController.text.trim().toLowerCase();
+    final events = controller.myManagedEvents.where((e) {
+      if (query.isEmpty) return true;
+      return '${e.title} ${e.place} ${e.address} ${e.category} ${e.details} ${e.organizerName ?? ''}'
+          .toLowerCase()
+          .contains(query);
+    }).toList();
+    final totalParticipants =
+        events.fold<int>(0, (sum, e) => sum + e.bookedCount);
+
+    return SafeArea(
+      child: RefreshIndicator(
+        color: AppColors.primaryBlue,
+        backgroundColor: AppColors.card,
+        onRefresh: controller.refreshEvents,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: AppColors.softBannerGradient,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.cardShadow,
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Event Hub • All System Events',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'View and manage events across all organizers, review guests, and inspect registered participants.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _ManagerStatChip(
+                    label: 'Total Events',
+                    count: events.length,
+                    bg: AppColors.lightBlue,
+                    fg: AppColors.deepBlue,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ManagerStatChip(
+                    label: 'Participants',
+                    count: totalParticipants,
+                    bg: AppColors.lightPink,
+                    fg: AppColors.primaryPink,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _searchController,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                hintText: 'Search all events or organizers...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (controller.isEventsLoading && events.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 48),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryBlue,
+                  ),
+                ),
+              )
+            else if (controller.eventsError != null && events.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: AppColors.errorLight,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: AppColors.error.withValues(alpha: 0.4),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      controller.eventsError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.error),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: controller.refreshEvents,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              )
+            else if (events.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(32),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Text(
+                  'No events match your current search.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              )
+            else
+              for (final event in events)
+                ManagedEventCard(event: event, showOrganizer: true),
+          ],
+        ),
       ),
     );
   }

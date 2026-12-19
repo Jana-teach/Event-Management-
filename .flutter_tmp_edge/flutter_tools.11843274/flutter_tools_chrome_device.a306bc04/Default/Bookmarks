@@ -1,0 +1,95 @@
+{
+   "checksum": "fad8e5e9fc8682f5f7b8a8f1f0d9241c",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13403999830450847",
+            "date_last_used": "0",
+            "guid": "7beb7e10-f604-414b-854a-823a04364aac",
+            "id": "6",
+            "name": "ExoPlanet ML - Discover New Worlds",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "https://v0-remix-of-exoplanet-detection-app.vercel.app/",
+            "visit_count": 1
+         } ],
+         "date_added": "13442076327024124",
+         "date_last_used": "0",
+         "date_modified": "13403999830450847",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "Favorites bar",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "other": {
+         "children": [ {
+            "date_added": "13344904395864899",
+            "date_last_used": "0",
+            "guid": "358f858a-759f-431f-9cf4-c01a53de46c2",
+            "id": "7",
+            "name": "Electronics eCommerce Market in Egypt - Data, Trends, Top Stores | ECDB.com",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "https://ecommercedb.com/markets/eg/electronics",
+            "visit_count": 0
+         }, {
+            "date_added": "13356960231103566",
+            "date_last_used": "0",
+            "guid": "1eba5e8a-458f-4b04-949c-9d4ce217b8b7",
+            "id": "8",
+            "name": "New Tab",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "chrome://newtab/",
+            "visit_count": 0
+         }, {
+            "date_added": "13374183122085464",
+            "date_last_used": "0",
+            "guid": "111a3012-b907-427c-9cfc-7e7665cdd6f2",
+            "id": "9",
+            "name": "Academic and Community Interest Information » Legacy International: TechGirls Program Application",
+            "show_icon": false,
+            "source": "sync",
+            "type": "url",
+            "url": "https://legacyintlleaders.org/TechGirls/InterestInformation/b8e4e0ed-b6bb-4504-8e15-c65b022798bf",
+            "visit_count": 0
+         } ],
+         "date_added": "13442076327024124",
+         "date_last_used": "0",
+         "date_modified": "13374183122085464",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "Other favorites",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13442076327024124",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "Mobile favorites",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "workspaces_v2": {
+         "children": [  ],
+         "date_added": "13442076327024124",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "75aa6670-344f-549d-b742-660f029506ab",
+         "id": "4",
+         "name": "Workspaces",
+         "source": "unknown",
+         "type": "folder"
+      }
+   },
+   "sync_metadata": "CkEKHgiIgQISCMFWdImiAQAAKg4QABgBIAAoBTAAOABAABIAKhh2VzV5TVN2THRHd0lzOHJ1WW5KbVF3PT1IA6AGDBKMAQgCEocBChxZY1NUb252RVNQd3FDczRMMmNyVmh2NjhMOTg9EiQ3NmY2ZjI5Yi1mNzFkLTUzYTktYTEwNy00MTllZDkwZmI2NmEYACAAKAAw0dGmirkxOOHVpoq5MUDh1aaKuTFKHG9QVmtod0JSYlY2NUtDV1IyK0lPTkhXb091OD1lAAAAAMI+AmAAEqwBCAYSpwEKHDI2aGpFV0hZMmorRU5zUTdtamFzbFoxTm5iTT0SJDdiZWI3ZTEwLWY2MDQtNDE0Yi04NTRhLTgyM2EwNDM2NGFhYxgAIAAoADDxyL7fmjM4lsy+35ozQJbMvt+aM0ocK05HendsRThFczhDVW1scjE3RVFpQlNrbmRvPVoeIhxGNUZianF6RzEzbTcvamxNZUxNWHFvaDk3MUU9ZQAAAADCPgJgBRKMAQgDEocBChxuamdEdTg4ZUNydlhwODZwRDdmSEdjcUZwODg9EiQ0OGQ1ODRkMi0xN2Y2LTUxNGQtYTdiNC0xY2VmMWE0OWQyZWIYACAAKAAw1dGmirkxOKnWpoq5MUCp1qaKuTFKHHl6TkIwMWNuNTRBN2NSVTB1VCsvUGdtVHRVbz1lAAAAAMI+AmAAEowBCAEShwEKHHl4Si82ZnZrZWNyN2twNUVRekI0dFdMcGRiRT0SJDZlMGEyNTFlLTQzYzItNTY5MS04ZGY2LTFmZDRlMjIwODBlYRgAIAAoADDQ0aaKuTE4tdWmirkxQLXVpoq5MUocYVJDV0xnaEY5YjVJbnFLSUR2dUovanZRa0ZjPWUAAAAAwj4CYAASrQEICBKoAQocVEQrZGYrVTJlbUVLck9TcjFUTWtsUHVQT0tVPRIkMWViYTVlOGEtNDU4Zi00YjA0LTk0OWMtOWQ0Y2UyMTdiOGI3GAAgACgAMILlm5qGMjjT5puahjJA0+abmoYyShxZUjRIMlcxbklOL2RaZnVGeU1PaXNjWU12cXM9Wh8iHbdJdTg5Yk1jNXV6bHhlN1BLV0paSWw4bWtlY1k9ZQAAAADCPgJgBRKsAQgHEqcBChxMZWtWQlorNjU1NC82RXhhVjlTOTNPMkZDOG89EiQzNThmODU4YS03NTlmLTQzMWYtOWNmNC1jMDFhNTNkZTQ2YzIYACAAKAAwgeWbmoYyOLXmm5qGMkC15puahjJKHGpCYWVYK3FJOEFKd3FWL3VnYS95RTc5ZWZjUT1aHiIcbldyc3JUVWxYa3dKdFZXc1VyZ1k1UlFNZlZJPWXWu+M2wj4CYAUSrQEICRKoAQocODNkWWIwNDhLNFFneVhIR0xuL01waGxXVG5rPRIkMTExYTMwMTItYjkwNy00MjdjLTljZmMtN2U3NjY1Y2RkNmYyGAAgACgAMNKyuevkMjjNs7nr5DJAzbO56+QyShxVcTkxejFaRjVxd251OUpqSjJZWHVzdHFSeGc9Wh8iHdt1emJwTVNCNnRPNVU5a2lXUi92NWlaUjF2YTg9ZW+wTovCPgJgBRKMAQgEEocBChx3UkJyWkwrNlBBOWF2S2dqTlA3SlhETGNmdnM9EiRjMDE1NDA5OS00M2FjLTUzNDktYmUyNi0wM2U0MGM0MzQ0MjcYACAAKAAwuPiPxqUzOLD5j8alM0Cw+Y/GpTNKHG5teDY1c1FEdnhJOFRnRWV2K0ErbnR0b1NuND1lAAAAAMI+AmAAMAA4AA==",
+   "version": 1
+}

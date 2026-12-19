@@ -89,6 +89,7 @@ class ProfileScreen extends StatelessWidget {
               color: AppColors.card,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: AppColors.border),
+              boxShadow: AppColors.cardShadow,
             ),
             child: Row(
               children: [
@@ -284,6 +285,7 @@ class _ProfileTile extends StatelessWidget {
           color: AppColors.card,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.border),
+          boxShadow: AppColors.subtleShadow,
         ),
         child: Row(
           children: [

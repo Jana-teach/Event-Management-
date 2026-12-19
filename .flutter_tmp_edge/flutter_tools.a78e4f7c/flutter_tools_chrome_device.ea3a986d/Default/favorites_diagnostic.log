@@ -1,0 +1,23 @@
+2026-12-18 14:40:00.549: [INFO] CurrentProfilePath: D:\UNI\Event-Mangement-Uni\.flutter_tmp_edge\flutter_tools.a78e4f7c\flutter_tools_chrome_device.ea3a986d\Default
+2026-12-18 14:40:00.550: [INFO] Profiles total count: 1
+2026-12-18 14:40:00.550: [INFO] Profile: name=Profile 1 path=D:\UNI\Event-Mangement-Uni\.flutter_tmp_edge\flutter_tools.a78e4f7c\flutter_tools_chrome_device.ea3a986d\Default lastActive=null
+2026-12-18 14:40:00.550: [INFO] LastUsedProfileDir: D:\UNI\Event-Mangement-Uni\.flutter_tmp_edge\flutter_tools.a78e4f7c\flutter_tools_chrome_device.ea3a986d\Default
+2026-12-18 14:40:00.550: [INFO] VisibilityChanged: 0
+2026-12-18 14:40:00.637: [INFO] OnDoneLoading sync enabled: 0
+2026-12-18 14:40:00.637: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-18 14:40:00.637: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-18 14:40:00.637: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-18 14:40:00.763: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-18 14:40:04.164: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-18 14:40:04.176: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-18 14:40:04.181: [INFO] Primary account changed.
+2026-12-18 14:40:04.181: [INFO] OnPrimaryAccountChanged PrimaryAccountChangeEvent::Type::kSet
+2026-12-18 14:40:04.211: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-18 14:40:04.248: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-18 14:40:10.051: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-18 14:40:10.052: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-18 14:40:10.053: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-18 14:40:10.054: [INFO] BookmarkNodeAdded, ABU: 0
+2026-12-18 14:40:10.341: [INFO] Sync initialization duration: 5818ms
+2026-12-18 14:41:38.446: [INFO] VisibilityChanged: 1
+2026-12-18 14:41:43.800: [INFO] VisibilityChanged: 0

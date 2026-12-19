@@ -10,6 +10,7 @@ abstract class EventRepository {
     String? query,
     String? category,
     bool availableOnly = false,
+    bool bookedOnly = false,
   });
 
   Future<List<AppEvent>> loadFavorites({
@@ -108,6 +109,7 @@ class HybridEventRepository implements EventRepository {
     String? query,
     String? category,
     bool availableOnly = false,
+    bool bookedOnly = false,
   }) {
     return _apiClient.fetchEvents(
       baseUrl: baseUrl,
@@ -115,6 +117,7 @@ class HybridEventRepository implements EventRepository {
       query: query,
       category: category,
       availableOnly: availableOnly,
+      bookedOnly: bookedOnly,
     );
   }
 

@@ -18,7 +18,7 @@ class OrganizerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = ControllerScope.of(context);
     final session = controller.session;
-    final events = controller.allEvents;
+    final events = controller.myManagedEvents;
 
     final totalCapacity = events.fold<int>(0, (sum, e) => sum + e.capacity);
     final totalBooked = events.fold<int>(0, (sum, e) => sum + e.bookedCount);
@@ -37,7 +37,7 @@ class OrganizerDashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Organizer Studio',
+                  'Event Hub • Organizer Studio',
                   style: TextStyle(
                     color: AppColors.primaryBlue,
                     fontSize: 12.5,
@@ -59,8 +59,10 @@ class OrganizerDashboardScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: AppColors.primaryGradient,
+                gradient: AppColors.softBannerGradient,
                 borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.border),
+                boxShadow: AppColors.cardShadow,
               ),
               child: Row(
                 children: [
@@ -71,16 +73,16 @@ class OrganizerDashboardScreen extends StatelessWidget {
                         Text(
                           'Launch a New Event',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textPrimary,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Create an event, feature speakers, and track registrations in real time.',
+                          'Create an event, feature speakers, and track participants in real time.',
                           style: TextStyle(
-                            color: Color(0xFFEAF2FF),
+                            color: AppColors.textSecondary,
                             fontSize: 12.5,
                             height: 1.35,
                           ),
@@ -92,8 +94,8 @@ class OrganizerDashboardScreen extends StatelessWidget {
                   ElevatedButton(
                     onPressed: onGoToCreateEvent,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.deepBlue,
+                      backgroundColor: AppColors.primaryBlue,
+                      foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 18,
                         vertical: 12,
@@ -114,14 +116,14 @@ class OrganizerDashboardScreen extends StatelessWidget {
               physics: const NeverScrollableScrollPhysics(),
               children: [
                 _MetricCard(
-                  label: 'Published Events',
+                  label: 'My Events',
                   value: '${events.length}',
                   icon: Icons.event_note_rounded,
                   iconBg: AppColors.lightBlue,
                   iconColor: AppColors.primaryBlue,
                 ),
                 _MetricCard(
-                  label: 'Registrations',
+                  label: 'Participants',
                   value: '$totalBooked',
                   icon: Icons.people_alt_outlined,
                   iconBg: AppColors.lightPink,
@@ -131,8 +133,8 @@ class OrganizerDashboardScreen extends StatelessWidget {
                   label: 'Total Capacity',
                   value: '$totalCapacity',
                   icon: Icons.stadium_outlined,
-                  iconBg: AppColors.lightBlue,
-                  iconColor: AppColors.deepBlue,
+                  iconBg: AppColors.softOrange,
+                  iconColor: AppColors.accentOrange,
                 ),
                 _MetricCard(
                   label: 'Open Spots',
@@ -327,6 +329,7 @@ class _MetricCard extends StatelessWidget {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.subtleShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

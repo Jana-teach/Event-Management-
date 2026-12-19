@@ -1,0 +1,106 @@
+0:06:07 Widget Closed: StatusBubble
+0:06:07 Browser1 Switch from Tab2 to Tab1 at 0
+0:06:07 SwitchTab_Click
+0:06:08 Tab2 StartNav15 #google #renderer-script #link
+0:06:08 Tab2 FinishNav15
+0:06:08 Tab2 StartNav16 #renderer-script #auto_subframe
+0:06:08 Tab2 FinishNav16
+0:06:08 Tab2 PageLoad
+0:06:08 Widget Closed: TooltipAura
+0:06:08 CloseTab_NoAlertIndicator
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseTabs
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_TabClosable
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosingAll
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseWebContentses
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseWebContentses_FastShutdown
+0:06:08 Microsoft.Shutdown.TabStripModel.RunUnloadListenerBeforeClosing_true
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosedAll
+0:06:08 Tab2 BeforeUnload proceed:true
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseTabs
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_TabClosable
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosingAll
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseWebContentses
+0:06:08 Microsoft.Shutdown.TabStripModel.CloseWebContentses_FastShutdown
+0:06:08 Microsoft.Shutdown.TabStripModel.RunUnloadListenerBeforeClosing_false
+0:06:08 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_ClosedAll
+0:06:08 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
+0:06:08 Browser1 Close Tab2 at 1
+0:06:11 Widget Closed: TabHoverCardBubbleView
+0:06:30 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:06:30 PasswordManager_Autofilled
+0:06:30 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:06:36 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:06:36 PasswordManager_Autofilled
+0:06:36 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:06:36 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:06:36 PasswordManager_Autofilled
+0:06:36 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:06:53 Browser1 Insert active Tab3 at 1
+0:06:53 Tab3 StartNav17 #google #renderer-user #link
+0:06:53 Tab3 FinishNav17
+0:06:54 Tab3 PageLoad #google
+0:06:54 Tab3 StartNav18 #google #renderer-script #link
+0:06:54 Tab3 FinishNav18
+0:06:57 CloseTab_NoAlertIndicator
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseTabs
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_TabClosable
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosingAll
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseWebContentses
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseWebContentses_FastShutdown
+0:06:57 Microsoft.Shutdown.TabStripModel.RunUnloadListenerBeforeClosing_true
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosedAll
+0:06:57 Tab3 BeforeUnload proceed:true
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseTabs
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_TabClosable
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_NotClosingAll
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseWebContentses
+0:06:57 Microsoft.Shutdown.TabStripModel.CloseWebContentses_FastShutdown
+0:06:57 Microsoft.Shutdown.TabStripModel.RunUnloadListenerBeforeClosing_false
+0:06:57 Microsoft.Shutdown.TabStripModel.InternalCloseTabsImpl_ClosedAll
+0:06:57 Microsoft.Shutdown.TabStripModel.SendDetachWebContentsNotifications
+0:06:57 Browser1 Close Tab3 at 1
+0:06:57 Widget Closed: TabHoverCardBubbleView
+0:07:29 Back
+0:07:29 Tab1 StartNav19 #auto_toplevel
+0:07:29 Tab1 FinishNav19
+0:07:29 Tab1 StartNav20 #renderer-user #link
+0:07:29 Tab1 FinishNav20
+0:07:29 Tab1 StartNav21 #renderer-user #auto_toplevel
+0:07:30 Tab1 FinishNav21
+0:07:30 Tab1 StartNav22 #renderer-user #link
+0:07:30 Tab1 FinishNav22
+0:08:14 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:14 PasswordManager_Autofilled
+0:08:14 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:19 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:19 PasswordManager_Autofilled
+0:08:19 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:19 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:19 PasswordManager_Autofilled
+0:08:19 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:37 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:37 PasswordManager_Autofilled
+0:08:37 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:42 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:42 PasswordManager_Autofilled
+0:08:42 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:42 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:42 PasswordManager_Autofilled
+0:08:42 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:08:45 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:08:45 PasswordManager_Autofilled
+0:08:45 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:11:12 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:11:12 PasswordManager_Autofilled
+0:11:12 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:11:21 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:11:21 PasswordManager_Autofilled
+0:11:21 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:11:21 Microsoft.Autofill.Password.SignIn.HasAutofillSuggestions
+0:11:21 PasswordManager_Autofilled
+0:11:21 Microsoft.Autofill.Password.SignIn.AutofilledWithoutAuth
+0:15:42 Microsoft.Shutdown.ExitIgnoreUnloadHandlers

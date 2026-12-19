@@ -59,7 +59,7 @@ class _EventAttendeesSheetState extends State<EventAttendeesSheet> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Registrations • ${widget.event.title}',
+                'Participants • ${widget.event.title}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -70,7 +70,7 @@ class _EventAttendeesSheetState extends State<EventAttendeesSheet> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${widget.event.bookedCount} registered of ${widget.event.capacity} spots',
+                '${widget.event.bookedCount} participants registered of ${widget.event.capacity} spots',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -115,7 +115,7 @@ class _EventAttendeesSheetState extends State<EventAttendeesSheet> {
                     if (attendees.isEmpty) {
                       return const Center(
                         child: Text(
-                          'No registrations for this event yet.',
+                          'No participants registered for this event yet.',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),
                       );
@@ -158,7 +158,7 @@ class _EventAttendeesSheetState extends State<EventAttendeesSheet> {
                                     Text(
                                       attendee.name.isNotEmpty
                                           ? attendee.name
-                                          : 'Member #${attendee.id}',
+                                          : 'Participant #${attendee.id}',
                                       style: const TextStyle(
                                         color: AppColors.textPrimary,
                                         fontWeight: FontWeight.w700,

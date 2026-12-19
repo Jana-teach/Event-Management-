@@ -26,11 +26,13 @@ class ApiException implements Exception {
 
 class LoginResult {
   const LoginResult({
+    this.userId,
     required this.token,
     required this.role,
     this.name = '',
   });
 
+  final int? userId;
   final String token;
   final UserRole role;
   final String name;
@@ -183,6 +185,7 @@ class ApiClient {
     );
     if (response.statusCode == 200) {
       final data = _decodeBody(response) as Map<String, dynamic>;
+      final userId = (data['id'] as num?)?.toInt();
       final token = (data['token'] ?? '').toString();
       final role = UserRole.fromBackend(data['role']?.toString());
       final name = (data['name'] ?? '').toString();
@@ -191,7 +194,24 @@ class ApiClient {
           message: 'Received an unexpected sign-in response.',
         );
       }
-      return LoginResult(token: token, role: role, name: name);
+      return LoginResult(userId: userId, token: token, role: role, name: name);
+    }
+    throw _buildError(response);
+  }
+
+  Future<AppUser> fetchCurrentUser({
+    required String baseUrl,
+    required String token,
+  }) async {
+    final response = await _send(
+      () => _client.get(
+        _uri(baseUrl, '/api/me/'),
+        headers: _headers(token: token),
+      ),
+    );
+    if (response.statusCode == 200) {
+      final data = _decodeBody(response) as Map<String, dynamic>;
+      return AppUser.fromJson(data);
     }
     throw _buildError(response);
   }
@@ -202,6 +222,7 @@ class ApiClient {
     String? query,
     String? category,
     bool availableOnly = false,
+    bool bookedOnly = false,
   }) async {
     final params = <String, String>{};
     if (query != null && query.trim().isNotEmpty) {
@@ -214,6 +235,9 @@ class ApiClient {
     }
     if (availableOnly) {
       params['available'] = 'true';
+    }
+    if (bookedOnly) {
+      params['booked'] = 'true';
     }
 
     final response = await _send(

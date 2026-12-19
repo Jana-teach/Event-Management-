@@ -110,6 +110,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
     final isFav = controller.isFavorite(event);
     final isBooked = controller.isBooked(event);
+    final canManage = controller.canManageEvent(event);
 
     return Scaffold(
       body: SafeArea(
@@ -365,7 +366,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            if (role == UserRole.organizer)
+                            if (canManage)
                               TextButton.icon(
                                 onPressed: () {
                                   Navigator.of(context).push(
@@ -539,7 +540,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 color: AppColors.card,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
-              child: role == UserRole.organizer
+              child: canManage
                   ? Row(
                       children: [
                         Expanded(
@@ -553,7 +554,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               );
                             },
                             icon: const Icon(Icons.group_outlined),
-                            label: const Text('Registrations'),
+                            label: const Text('Participants'),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -619,7 +620,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                     )
                                   : Text(
                                       role != UserRole.user
-                                          ? 'Organizer Preview'
+                                          ? 'Preview Only'
                                           : isBooked
                                               ? 'Cancel Reservation'
                                               : (event.isFull

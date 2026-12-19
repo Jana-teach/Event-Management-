@@ -11,9 +11,11 @@ class UserFavoritesScreen extends StatefulWidget {
   const UserFavoritesScreen({
     super.key,
     this.initialShowBookings = false,
+    this.showAppBar = false,
   });
 
   final bool initialShowBookings;
+  final bool showAppBar;
 
   @override
   State<UserFavoritesScreen> createState() => _UserFavoritesScreenState();
@@ -69,8 +71,8 @@ class _UserFavoritesScreenState extends State<UserFavoritesScreen> {
         _showBookings ? controller.eventsError : controller.favoritesError;
 
     return Scaffold(
-      appBar: widget.initialShowBookings
-          ? AppBar(title: const Text('Saved & Reservations'))
+      appBar: widget.showAppBar
+          ? AppBar(title: const Text('Registered & Saved'))
           : null,
       body: SafeArea(
         child: Column(
@@ -80,16 +82,16 @@ class _UserFavoritesScreenState extends State<UserFavoritesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!widget.initialShowBookings)
-                    const Text(
-                      'Saved Events',
-                      style: TextStyle(
+                  if (!widget.showAppBar)
+                    Text(
+                      _showBookings ? 'Registered Events' : 'Saved Events',
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                  if (!widget.initialShowBookings) const SizedBox(height: 14),
+                  if (!widget.showAppBar) const SizedBox(height: 14),
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
@@ -102,19 +104,19 @@ class _UserFavoritesScreenState extends State<UserFavoritesScreen> {
                         Expanded(
                           child: _SegmentButton(
                             label:
-                                'Favorites (${controller.favoriteEvents.length})',
-                            selected: !_showBookings,
-                            activeColor: AppColors.primaryPink,
-                            onTap: () => setState(() => _showBookings = false),
+                                'Registered (${controller.bookedEvents.length})',
+                            selected: _showBookings,
+                            activeColor: AppColors.primaryBlue,
+                            onTap: () => setState(() => _showBookings = true),
                           ),
                         ),
                         Expanded(
                           child: _SegmentButton(
                             label:
-                                'Reservations (${controller.bookedEvents.length})',
-                            selected: _showBookings,
-                            activeColor: AppColors.primaryBlue,
-                            onTap: () => setState(() => _showBookings = true),
+                                'Favorites (${controller.favoriteEvents.length})',
+                            selected: !_showBookings,
+                            activeColor: AppColors.primaryPink,
+                            onTap: () => setState(() => _showBookings = false),
                           ),
                         ),
                       ],
@@ -203,7 +205,7 @@ class _UserFavoritesScreenState extends State<UserFavoritesScreen> {
                                     const SizedBox(height: 16),
                                     Text(
                                       _showBookings
-                                          ? 'No reservations yet.\nOpen an event and tap "Reserve Spot" to book your seat.'
+                                          ? 'No registered events yet.\nOpen an event and tap "Reserve Spot" to register.'
                                           : 'No favorite events yet.\nTap the heart icon on any event to save it to your account.',
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
